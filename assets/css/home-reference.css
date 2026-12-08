@@ -1,5 +1,38 @@
 /* Homepage composition follows the running red-and-white Kelo reference.
    Shared typography, scorecard and component styles remain authoritative. */
+/* White canvas and original red wordmark; red stays inside the quiz card. */
+.reference-home .site-header,.reference-home .site-header.scrolled { background:rgba(255,255,255,.97); border-bottom:1px solid var(--line); }
+.reference-home .site-header .brand,.reference-home .site-header .nav-links a,.reference-home .site-header .nav-phone { color:var(--ink); }
+.reference-home .site-header .nav-links a:hover { color:var(--red); }
+.reference-home .site-header .brand-tag { color:var(--muted); }
+.reference-home .site-header .brand img.logo-face { filter:none; }
+.reference-home .site-header .nav-phone .pulse-dot { background:var(--red); }
+.reference-home .site-header .pulse-dot::after { border-color:var(--red); }
+.reference-home .site-header .nav-toggle { color:var(--ink); border-color:var(--line); }
+.reference-home .site-header .btn-primary { background:var(--red); color:#fff; box-shadow:none; }
+.reference-home .site-header .btn-primary:hover { background:var(--red-deep); color:#fff; }
+.reference-home .quiz-wrap { background:#fff!important; background-image:none!important; border-bottom:1px solid var(--line)!important; }
+.reference-home .quiz-intro h1,.reference-home .quiz-hook { color:var(--ink); }
+.reference-home .quiz-intro .eyebrow { color:var(--red); }
+.reference-home .quiz-intro .lead { color:var(--muted); }
+.reference-home .quiz-intro h1 .red { background:var(--red-soft); color:var(--red); }
+.reference-home .quiz-bullets li { color:var(--ink); }
+.reference-home .quiz-bullets .tick { background:var(--red-soft); border-color:var(--red-line); color:var(--red); }
+.reference-home .quiz-hook { border-top-color:var(--line); }
+.reference-home .quiz-hook b { background:var(--red-soft); color:var(--red); }
+.reference-home .quiz-shell>p { color:var(--muted)!important; }
+.reference-home .quiz-card { background:var(--red); border-color:var(--red-line); box-shadow:0 24px 64px -36px rgba(95,24,18,.3); }
+.reference-home .quiz-card .q-progress-deck,.reference-home .quiz-card .q-stagebar { background:var(--red); }
+.reference-home .quiz-card .q-progress-top,.reference-home .quiz-card .q-progress-count,.reference-home .quiz-card .q-stage,.reference-home .quiz-card .q-stage.on { color:#fff; }
+.reference-home .quiz-card .q-progress-k::before { background:#fff; box-shadow:none; }
+.reference-home .quiz-card .q-steps i { background:rgba(255,255,255,.28); }
+.reference-home .quiz-card .q-steps i.done { background:#fff; box-shadow:none; }
+.reference-home .quiz-card .q-steps-head { border-color:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.16); }
+.reference-home .quiz-card .q-stagebar { border-color:rgba(255,255,255,.2); }
+.reference-home .quiz-card .q-meta { background:var(--red); border-color:rgba(255,255,255,.2); color:#fff; }
+.reference-home .quiz-card .q-meta button { color:#fff; }
+.reference-home .quiz-card .q-body { background:#fff; }
+.reference-home .is-pressed { transition:scale .16s cubic-bezier(.23,1,.32,1); }
 .reference-home .zone { padding-block:clamp(56px,7vw,96px); scroll-margin-top:90px; }
 .reference-home .zone-head { max-width:820px; margin-bottom:48px; }
 .reference-home .zone-head .lead { margin-top:18px; }
