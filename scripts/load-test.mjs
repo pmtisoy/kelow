@@ -29,7 +29,7 @@ const handler = createEnquiryHandler({
   }
 });
 const replies = await Promise.all(Array.from({ length: 100 }, () => handler(new Request('http://kelo.test/api/lead', {
-  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead: { email: 'test@example.invalid' } })
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead_uid: 'test_enquiry', event: 'complete', lead: { email: 'test@example.invalid' } })
 }))));
 const accepted = replies.filter(result => result.status === 200).length;
 const busy = replies.filter(result => result.status === 503).length;

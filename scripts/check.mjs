@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
+import { Script } from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -14,6 +15,10 @@ async function walk(dir) {
 }
 const files = await walk(root);
 let checked = 0;
+for (const file of files.filter(file => file.endsWith('.gs'))) {
+  new Script(await readFile(file, 'utf8'), { filename: file });
+  checked++;
+}
 for (const file of files.filter(file => /\.(mjs|js)$/.test(file))) {
   const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8', windowsHide: true });
   if (result.status !== 0) throw new Error(result.stderr || result.error?.message);

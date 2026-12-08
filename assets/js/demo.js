@@ -1,20 +1,49 @@
 /* Local scripted demonstration. No AI, calls or bookings are made here. */
 (() => {
-  const form=document.getElementById('chat-form'),log=document.getElementById('chat-log'),chips=document.getElementById('chips');
-  if(!form||!log)return;
-  const input=document.getElementById('chat-input');
-  const notes=document.createElement('p');notes.className='demo-disclosure';notes.textContent='Scripted preview only. Messages stay in this page; no booking or owner notification is sent.';log.before(notes);
-  const add=(text,user=false)=>{const bubble=document.createElement('div');bubble.className='chat-bubble'+(user?' user':'');bubble.textContent=text;log.append(bubble);log.scrollTop=log.scrollHeight;};
-  const record=(key,value)=>{document.querySelectorAll('[data-rec="'+key+'"]').forEach(el=>el.textContent=value);};
-  let step=0;
-  add('Hi, I’m James, the AI front desk in this scripted preview. What can I help you with today?');
-  ['I need a fence quote','I have an urgent issue','I’d like to speak to a person'].forEach(text=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',()=>{input.value=text;form.requestSubmit();});chips?.append(b);});
-  form.addEventListener('submit',event=>{
-    event.preventDefault();const text=input.value.trim();if(!text)return;input.value='';add(text,true);chips?.replaceChildren();
-    if(/urgent|emergency|person|human/i.test(text)){add('A live system would route this to your approved human contact. This preview cannot contact anyone. For an emergency, call your local emergency service.');record('sum-esc','Human review — demo only');return;}
-    const replies=['What kind of fence are you considering, and approximately how long is it?','What is your ideal timeline?','Thanks. A live system would check your calendar here. This preview has not checked any real availability. What name should the enquiry be under?','That completes the preview. In a live deployment, your team would receive the captured details. No booking or message has been sent.'];
-    if(step===0)record('job',text);if(step===1)record('size',text);if(step===2)record('timeline',text);if(step===3)record('name',text);
-    add(replies[Math.min(step,replies.length-1)]);step++;
-    if(step>=4){const status=document.getElementById('rec-status');if(status){status.replaceChildren();const p=document.createElement('p');p.textContent='Preview complete — no real booking made.';status.append(p);}}
+  'use strict';
+  const form = document.getElementById('chat-form');
+  const log = document.getElementById('chat-log');
+  if (!form || !log || !window.keloCreateFrontDeskDemo) return;
+  const model = window.keloCreateFrontDeskDemo();
+  const input = document.getElementById('chat-input');
+  const chips = document.getElementById('chips');
+  const failToggle = document.getElementById('fail-toggle');
+  const notes = document.createElement('p');
+  notes.className = 'demo-disclosure';
+  notes.textContent = 'Scripted preview only. Use made-up details. No real appointment, message or owner notification is sent.';
+  log.before(notes);
+  input.maxLength = 600;
+  const add = (text, user = false) => {
+    const bubble = document.createElement('div'); bubble.className = 'chat-bubble' + (user ? ' user' : '');
+    bubble.textContent = text; log.append(bubble); log.scrollTop = log.scrollHeight;
+  };
+  const record = (key, value) => document.querySelectorAll('[data-rec="' + key + '"]').forEach(el => { el.textContent = value; });
+  const paint = ({ reply, choices, state }) => {
+    add(reply);
+    chips?.replaceChildren();
+    for (const choice of choices) {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = choice;
+      button.addEventListener('click', () => { input.value = choice; form.requestSubmit(); }); chips?.append(button);
+    }
+    for (const field of ['area', 'job', 'size', 'timeline', 'contact']) record(field, state.fields[field] || '-');
+    record('progress', Object.keys(state.fields).length + ' / 5');
+    record('sum-need', state.fields.job || '-'); record('sum-out', state.outcome); record('sum-next', state.next); record('sum-esc', state.escalation);
+    const status = document.getElementById('rec-status');
+    if (status) {
+      status.replaceChildren(); const text = document.createElement('div'); const title = document.createElement('b'); const detail = document.createElement('span');
+      title.textContent = state.outcome; detail.textContent = state.next; text.append(title, detail); status.append(text);
+    }
+    const summary = document.getElementById('rec-summary'); if (summary) summary.hidden = !['done', 'retry'].includes(state.stage);
+    const events = document.getElementById('rec-log'); if (events) events.hidden = state.events.length === 0;
+    const eventBody = document.getElementById('rec-log-body');
+    if (eventBody) { eventBody.replaceChildren(); state.events.forEach(event => { const line = document.createElement('p'); line.textContent = event; eventBody.append(line); }); }
+    input.disabled = state.stage === 'done'; form.querySelector('button[type="submit"]').disabled = input.disabled;
+  };
+  const reset = () => { log.replaceChildren(); input.value = ''; if (failToggle) failToggle.checked = false; paint(model.reset()); };
+  form.addEventListener('submit', event => {
+    event.preventDefault(); const text = input.value.trim(); if (!text || input.disabled) return;
+    input.value = ''; add(text, true); paint(model.send(text, !!failToggle?.checked));
   });
+  document.getElementById('demo-reset')?.addEventListener('click', () => { reset(); input.focus(); });
+  reset();
 })();

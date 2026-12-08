@@ -8,7 +8,7 @@ const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.u
 const env = { VERCEL: '1', SHEETS_WEB_APP_URL: 'https://script.google.com/macros/s/test/exec', SHEETS_SHARED_SECRET: 'test-only' };
 const request = (route = '/api/lead', headers = {}) => new Request('https://preview.vercel.app' + route, {
   method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://preview.vercel.app', ...headers },
-  body: JSON.stringify({ lead: { email: 'test@example.invalid' }, event: 'complete' })
+  body: JSON.stringify({ lead_uid: 'test_enquiry', event: 'complete', lead: { email: 'test@example.invalid' } })
 });
 
 test('Vercel entry uses the web handler for every method', async () => {

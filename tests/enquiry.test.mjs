@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createEnquiryHandler, createRateLimiter } from '../lib/enquiry.mjs';
 const env = { SHEETS_WEB_APP_URL: 'https://script.google.com/macros/s/test/exec', SHEETS_SHARED_SECRET: 'test-only-secret' };
-const payload = { lead: { email: 'test@example.invalid', first_name: 'Test' }, event: 'complete' };
+const payload = { lead_uid: 'test_enquiry', lead: { email: 'test@example.invalid', first_name: 'Test' }, event: 'complete' };
 const request = (body = payload, options = {}) => new Request('http://localhost/api/lead', {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), ...options
 });
@@ -25,7 +25,7 @@ test('methods, origin and content type are checked', async () => {
 });
 test('malformed JSON, non-objects, honeypot and invalid field types never reach Sheets', async () => {
   const run = handler({ fetchImpl: () => { throw new Error('must not call upstream'); } });
-  for (const value of [null, [], 1, { website: 'spam', ...payload }, { lead: { email: ['a@b.com'] } }, { lead: { email: 'bad' } }, { lead: { email: 'a@b.com', message: {} } }, { lead: { email: 'a@b.com', first_name: 'x'.repeat(201) } }]) {
+  for (const value of [null, [], 1, { website: 'spam', ...payload }, { ...payload, lead_uid: '' }, { ...payload, event: 'unknown' }, { ...payload, lead: { email: ['a@b.com'] } }, { ...payload, lead: { email: 'bad' } }, { ...payload, lead: { email: 'a@b.com', message: {} } }, { ...payload, lead: { email: 'a@b.com', first_name: 'x'.repeat(201) } }]) {
     assert.equal((await run(request(value))).status, 400);
   }
   assert.equal((await run(request(payload, { body: '{' }))).status, 400);
@@ -53,10 +53,10 @@ test('concurrency is bounded and slots are released after success and failure', 
   const run = handler({ maxConcurrent: 1, fetchImpl: async () => { entered(); return new Promise(resolve => { release = resolve; }); } });
   const first = run(request()); await started;
   const busy = await run(request()); assert.equal(busy.status, 503); assert.equal(busy.headers.get('retry-after'), '5');
-  release(Response.json({ ok: true })); assert.equal((await first).status, 200);
+  release(Response.json({ ok: true, id: 'test-id' })); assert.equal((await first).status, 200);
   const again = run(request()); await new Promise(resolve => setImmediate(resolve)); release(Response.json({ ok: false }));
   assert.equal((await again).status, 502);
-  const afterFailure = run(request()); await new Promise(resolve => setImmediate(resolve)); release(Response.json({ ok: true }));
+  const afterFailure = run(request()); await new Promise(resolve => setImmediate(resolve)); release(Response.json({ ok: true, id: 'test-id' }));
   assert.equal((await afterFailure).status, 200);
 });
 test('rate limiter has bounded storage, separate clients and window recovery', async () => {

@@ -11,7 +11,7 @@ test('both platform builds keep private files out and emit only their own routin
     const result = spawnSync(process.execPath, ['scripts/build.mjs', ...(cloudflare ? ['--cloudflare'] : [])], { cwd: fileURLToPath(new URL('..', import.meta.url)), encoding: 'utf8', windowsHide: true });
     assert.equal(result.status, 0, result.stderr);
     const names = await readdir(new URL('../dist/', import.meta.url));
-    for (const name of ['api', 'server.mjs', 'vercel.json', 'package.json', 'node_modules', 'lib', 'functions', 'scripts', 'tests', '.env', '.git']) assert.equal(names.includes(name), false, name);
+    for (const name of ['api', 'integrations', 'server.mjs', 'vercel.json', 'package.json', 'node_modules', 'lib', 'functions', 'scripts', 'tests', '.env', '.git']) assert.equal(names.includes(name), false, name);
     assert.ok(names.includes('index.html'));
     for (const name of ['_routes.json', '_redirects', '_headers']) assert.equal(names.includes(name), cloudflare, name);
     if (cloudflare) {
@@ -24,7 +24,7 @@ test('Pages and legacy adapters share the handler and fail honestly without secr
   assert.equal(onRequest, legacy);
   const response = await onRequest({ env: {}, request: new Request('https://kelo.test/api/lead', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1' },
-    body: JSON.stringify({ lead: { email: 'test@example.invalid' } })
+    body: JSON.stringify({ lead_uid: 'test_enquiry', event: 'complete', lead: { email: 'test@example.invalid' } })
   }) });
   assert.equal(response.status, 503); assert.equal((await response.json()).ok, false);
 });

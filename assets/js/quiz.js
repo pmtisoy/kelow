@@ -591,17 +591,7 @@
   let S = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (saved && Date.now() - saved.updatedAt < 86400000) {
-        if (!saved.profile || typeof saved.profile !== "object") saved.profile = {};
-        if (typeof saved.profileStep !== "number") saved.profileStep = 0;
-        if (!saved.person || typeof saved.person !== "object") saved.person = { name: "", business: "", industry: "", industryKey: "generic" };
-        if (!saved.person.industryKey) saved.person.industryKey = "generic";
-        if (typeof saved.streak !== "number") saved.streak = 0;
-        if (typeof saved.maxStreak !== "number") saved.maxStreak = 0;
-        if (typeof saved.xpTotal !== "number") saved.xpTotal = 0;
-        if (typeof saved.xpRecent !== "number") saved.xpRecent = 0;
-        return saved;
-      }
+      return window.keloRestoreScorecard(saved, fresh, Q, PROFILE);
     } catch (e) {}
     return fresh();
   })();
@@ -1581,8 +1571,8 @@
 
   const CONTACT = {
     business: {
-      title: "Where do we send your score?",
-      hint: "We'll show your score immediately. We only call once, about the constraint you named — no list, no reselling.",
+      title: "Your score is ready. How can we reach you?",
+      hint: "Enter your details to view your score here and request a conversation about the constraint you named. Your score is not automatically emailed.",
       fields: [
         { k: "name", label: "Decision maker's name", type: "text", ac: "name", ph: "Jordan Smith", req: true },
         { k: "website", label: "Business website", type: "text", ac: "url", ph: "yourbusiness.com", req: true },
@@ -1591,8 +1581,8 @@
       ]
     },
     defence: {
-      title: "Index ready. Where do we send the dossier?",
-      hint: "Your readiness index, nine-area breakdown and #1 constraint are ready. We'll send the result and route it to the engineering lead for one short call about the project.",
+      title: "Your index is ready. Who should we contact?",
+      hint: "View your readiness index, nine-area breakdown and #1 constraint here, and request a project conversation. No dossier is automatically emailed.",
       fields: [
         { k: "name", label: "Your name", type: "text", ac: "name", ph: "Alex Mercier", req: true },
         { k: "company", label: "Company / organisation", type: "text", ac: "organization", ph: "Northline Systems", req: true },
@@ -1743,56 +1733,11 @@
     return keys.slice(0, 4).map((k) => set[k] ? Object.assign({ img: imgs[k] || "product-os.svg" }, set[k]) : null).filter(Boolean);
   };
 
-  const compute = () => {
-    const counts = {};
-    let healthy = 0, answered = 0;
-    let declared = null, declaredLabel = "";
+  const compute = () => window.keloComputeScorecard({ questions: Q, answers: S.answers, areas: AREAS, results: RESULTS, mode: MODE, fill });
 
-    Q.forEach((item, i) => {
-      const pick = S.answers[i];
-      if (pick === undefined) return;
-
-      // question 1 is the declared pain point, not a diagnostic
-      if (i === 0) {
-        declared = item.a[pick][1];
-        declaredLabel = fill(item.a[pick][0]);
-        return;
-      }
-
-      answered++;
-      const cat = item.a[pick][1];
-      if (!cat) { healthy++; return; }
-      counts[cat] = (counts[cat] || 0) + 1;
-    });
-
-    const total = answered || 1;
-    const score = Math.round((healthy / total) * 100);
-
-    let top = MODE === "defence" ? "requirements" : "systems", best = -1;
-    Object.keys(counts).forEach((k) => { if (counts[k] > best) { best = counts[k]; top = k; } });
-
-    const areas = AREAS.map((a) => {
-      const picks = a.qs.filter((i) => S.answers[i] !== undefined);
-      const good = picks.filter((i) => !Q[i].a[S.answers[i]][1]).length;
-      const pct = picks.length ? Math.round((good / picks.length) * 100) : 0;
-      return { key: a.key, label: a.label, pct };
-    });
-
-    // nothing is broken: surface the weakest area as the next opportunity
-    const perfect = best <= 0;
-    if (perfect) {
-      const weakest = areas.slice().sort((a, b) => a.pct - b.pct)[0];
-      if (weakest && RESULTS[weakest.key]) top = weakest.key;
-    }
-
-    return { score, top, counts, areas, declared, declaredLabel, perfect };
-  };
-
-  /* ---------------- lead delivery ----------------
-     Sends finished quizzes (business and defence) to the same lead database as the Business Systems
-     Scorecard, so they show up at kelo-ai.com/score/admin. Works on kelo-ai.com, where /score/* is
-     served by the kelo-scorecard Worker. Nothing is sent from ?kelo_preview pages. */
-  const leadPost = (body) => window.keloSubmitEnquiry(body).then(() => true).catch(() => false);
+  /* ---------------- confirmed enquiry delivery ---------------- */
+  const leadPost = (body) => window.keloSubmitEnquiry(body);
+  const pendingLeads = new Set();
   const leadBase = (event) => ({
     source: "kelo-business-systems-scorecard", event, lead_uid: S.id, submitted_at: new Date().toISOString(),
     industry: {
@@ -1803,7 +1748,7 @@
     utm: window.keloUtm || {}, page: location.href
   });
   const sendPartialLead = () => {
-    if (!S.email) return;
+    if (!S.email) return Promise.reject(new Error('Please enter an email address.'));
     const at = S.stage === "profile" ? `profile ${S.profileStep + 1}` : `question ${S.step + 1}`;
     const profileSummary = PROFILE.map((item) => {
       const v = S.profile[item.k];
@@ -1818,7 +1763,8 @@
     }));
   };
   const sendLead = (score, top, areas, declaredLabel) => {
-    if (!S.email || S.leadSent) return;
+    if (!S.email || S.leadSent || pendingLeads.has(S.id)) return;
+    const ownerId = S.id;
     const c = S.contact || {};
     const band = IS_DEF
       ? (score >= 75 ? "Mission ready" : score >= 50 ? "Field ready" : score >= 30 ? "Fragile" : "Critical")
@@ -1841,16 +1787,27 @@
       profile: profileData, profile_answers: profileData,
       summary: `NEW | ${c.name || (S.person && S.person.name) || ""} ${c.phone || ""} | ${c.company || c.website || (S.person && S.person.business) || ""} | ${MODE} site quiz${profileSummary ? " | " + profileSummary : ""} | Score ${score} ${band} | Fix first: ${r.title || ""}`
     });
-    const notify = (ok) => {
+    const notify = (receipt, error) => {
+      if (S.id !== ownerId) return;
       const note = document.querySelector("[data-delivery-status]");
       if (!note) return;
       note.replaceChildren();
       const message = document.createElement("span");
-      message.textContent = ok ? "Your enquiry was received. Your results are also saved in this browser." : "Your score is ready, but your enquiry has not been sent. Online delivery is not connected yet or is temporarily unavailable.";
+      message.textContent = receipt ? "Your enquiry was received. Reference: " + receipt.id + ". You can download your results below."
+        : "Your score is ready, but delivery is unconfirmed. " + (error?.message || 'Please try again or contact us directly.');
       note.append(message);
-      if (!ok) { const retry = document.createElement("button"); retry.type = "button"; retry.textContent = "Retry sending enquiry"; retry.addEventListener("click", () => { retry.disabled = true; leadPost(body).then(sent => { if (sent) { S.leadSent = true; persist(); } notify(sent); }); }); note.append(document.createElement("br"), retry); }
+      if (!receipt) { const retry = document.createElement("button"); retry.type = "button"; retry.textContent = "Retry sending enquiry"; retry.addEventListener("click", () => { retry.disabled = true; deliver(); }); note.append(document.createElement("br"), retry); }
     };
-    leadPost(body).then((ok) => { if (ok) { S.leadSent = true; persist(); } notify(ok); });
+    const deliver = async () => {
+      if (pendingLeads.has(ownerId)) return;
+      pendingLeads.add(ownerId);
+      const note = document.querySelector('[data-delivery-status]');
+      if (note) note.textContent = 'Your results are ready. Sending your enquiry...';
+      try { const receipt = await leadPost(body); if (S.id === ownerId) { S.leadSent = true; S.deliveryId = receipt.id; persist(); notify(receipt); } }
+      catch (error) { notify(null, error); }
+      finally { pendingLeads.delete(ownerId); }
+    };
+    deliver();
   };
 
   const finish = (resumed = false) => {
@@ -1864,7 +1821,6 @@
     const strong = areas.filter((a) => a.pct >= 70).length;
     if (!resumed) {
       track("quiz_complete", { score, constraint: top, hadEmail: !!S.email, seconds: Math.round((Date.now() - S.startedAt) / 1000) });
-      sendLead(score, top, areas, declaredLabel);
     }
 
     const fallback = IS_DEF ? RESULTS.feasibility : RESULTS.systems;
@@ -1899,7 +1855,7 @@
 
     body.innerHTML = `
       <div class="q-step q-result">
-        <span class="q-label">${IS_DEF ? "Readiness index" : "Your business score"}</span><p class="enquiry-status" data-delivery-status role="status">${S.leadSent ? "Your enquiry was received." : "Your results are saved in this browser. Checking enquiry delivery…"}</p>
+        <span class="q-label">${IS_DEF ? "Readiness index" : "Your business score"}</span><p class="enquiry-status" data-delivery-status role="status">${S.leadSent ? "Your enquiry was received." + (S.deliveryId ? " Reference: " + esc(S.deliveryId) : "") : "Your results are saved in this browser. Checking enquiry delivery…"}</p>
         <div class="score-ring">
           <svg viewBox="0 0 160 160" aria-hidden="true">
             <circle class="track" cx="80" cy="80" r="70"></circle>
@@ -1964,8 +1920,9 @@
           </div>
         </div>
         <div class="q-cta">
+          <button type="button" class="btn btn-ghost" data-download-score>Download my results</button>
           ${IS_DEF
-            ? `<a class="btn btn-primary" href="#contact">Request a capability brief</a><a class="btn btn-ghost" href="tel:+17787609650">Call 778-760-9650</a>`
+            ? `<a class="btn btn-primary" href="/contact/?interest=defence">Request a capability brief</a><a class="btn btn-ghost" href="tel:+17787609650">Call 778-760-9650</a>`
             : `<a class="btn btn-primary" href="/contact">Book a free 30-minute session</a><a class="btn btn-ghost" href="tel:+17787609650">Call 778-760-9650</a>${document.getElementById("solutions") ? `<button type="button" class="btn btn-ghost" data-see-solutions>See all six systems</button>` : ""}`}
         </div>
         <p class="q-fine">Illustrative of your answers. Results depend on implementation.</p>
@@ -1974,7 +1931,17 @@
         </div>
       </div>`;
 
-    if (resumed && !S.leadSent) sendLead(score, top, areas, declaredLabel);
+    if (!S.leadSent) sendLead(score, top, areas, declaredLabel);
+    body.querySelector('[data-download-score]')?.addEventListener('click', () => {
+      const lines = ['Kelo AI - ' + (IS_DEF ? 'Readiness index' : 'Business scorecard'), new Date().toISOString(),
+        'Industry: ' + industryLabel(), 'Score: ' + score + '/100 (' + band + ')', '', resultTitle, resultWhy, '',
+        'Area scores:', ...areas.map(a => a.label + ': ' + a.pct + '/100'), '', 'Suggested next steps:',
+        ...resultFixes.map((fix, i) => (i + 1) + '. ' + fix[0] + ' - ' + fix[1]), '',
+        'Based on your answers. This is guidance, not a business audit. Enquiry delivery and appointment booking are separate.'];
+      const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }));
+      const link = document.createElement('a'); link.href = url; link.download = 'kelo-' + MODE + '-scorecard.txt';
+      document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
     if (!resumed && !reduced.matches) {
       const val = body.querySelector(".score-ring .val");
       const numEl = body.querySelector("[data-score]");
@@ -2018,8 +1985,8 @@
   const modal = document.getElementById("q-exit");
   let lastFocus = null;
 
-  const openExit = () => {
-    if (!modal || S.completed || S.stage === "intro" || S.exitShown) return;
+  const openExit = (manual = false) => {
+    if (!modal || S.completed || S.stage === "intro" || (S.exitShown && !manual)) return;
     S.exitShown = true;
     persist();
     lastFocus = document.activeElement;
@@ -2056,7 +2023,9 @@
       if (!note) { note = document.createElement("p"); note.className = "enquiry-status"; note.setAttribute("role", "status"); actions.after(note); }
       const save = modal.querySelector("[data-exit-save]"); save.disabled = true;
       note.textContent = "Your progress is saved in this browser. Sending your enquiry…";
-      sendPartialLead().then(ok => { note.textContent = ok ? "Your enquiry was received. Return in this browser to finish your scorecard." : "Saved in this browser only. Your enquiry was not sent. Please try again or contact us directly."; save.disabled = false; });
+      sendPartialLead().then(receipt => { note.textContent = "Your enquiry was received. Reference: " + receipt.id + ". Return in this browser to finish your scorecard."; })
+        .catch(error => { note.textContent = "Saved in this browser. Enquiry delivery is unconfirmed: " + error.message; })
+        .finally(() => { save.disabled = false; });
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeExit(); });
     modal.addEventListener("click", (e) => { if (e.target === modal) closeExit(); });
@@ -2066,7 +2035,7 @@
     });
   }
 
-  saveBtn?.addEventListener("click", openExit);
+  saveBtn?.addEventListener("click", () => openExit(true));
   backBtn?.addEventListener("click", () => {
     lastKeyboard = true;
     if (S.stage === "question" && S.step > 0) { S.step--; navDir = -1; persist(); renderQuestion(); }

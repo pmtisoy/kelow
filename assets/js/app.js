@@ -345,6 +345,12 @@
     if (!f) return;
     const ENDPOINT = f.dataset.endpoint || "";
     const required = $$("[data-required]", f);
+    let pendingEnquiry = null;
+    let pendingSignature = "";
+    const interest = new URLSearchParams(location.search).get("interest");
+    const interests = { "front-desk": "I'd like to discuss an AI front desk for my business.", "x-talk": "I'd like to discuss X Talk for my team.", defence: "I'd like to request a defence capability brief." };
+    const messageInput = f.querySelector('[name="slowing"]');
+    if (messageInput && !messageInput.value && Object.hasOwn(interests, interest)) messageInput.value = interests[interest];
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (f.querySelector(".hp input")?.value) return;
@@ -353,6 +359,7 @@
         const field = inp.closest(".field");
         const bad = !inp.value.trim() || (inp.type === "email" && !inp.validity.valid);
         field.classList.toggle("invalid", bad);
+        inp.setAttribute("aria-invalid", String(bad));
         if (bad) ok = false;
       });
       if (!ok) { f.querySelector(".field.invalid input, .field.invalid textarea")?.focus(); return; }
@@ -364,23 +371,34 @@
       const data = Object.fromEntries(new FormData(f).entries());
       try {
         if (ENDPOINT) {
-          const payload = {
-            source: "kelo-business-systems-scorecard", event: "complete",
-            lead_uid: "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-            submitted_at: new Date().toISOString(),
-            industry: { slug: "site-contact", picked: "Business (kelo-ai.com contact form)" },
-            utm: window.keloUtm || {}, page: location.href,
-            lead: { first_name: data.name || "", email: data.email || "", phone: data.phone || "", company: data.business || "", message: data.slowing ? "Slowing down: " + data.slowing : "" },
-            problem: data.slowing || "", overall: 0, band: "Contact form", fix_first: "", scores: {}, answers: [],
-            summary: `NEW | ${data.name || ""} ${data.phone || ""} | ${data.business || ""} | site contact form | ${(data.slowing || "").slice(0, 90)}`
-          };
-          payload.website = data.website || "";
-          await window.keloSubmitEnquiry(payload);
+          const signature = JSON.stringify(data);
+          if (!pendingEnquiry || signature !== pendingSignature) {
+            pendingSignature = signature;
+            pendingEnquiry = {
+              source: "kelo-business-systems-scorecard", event: "complete",
+              lead_uid: "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+              submitted_at: new Date().toISOString(),
+              industry: { slug: "site-contact", picked: "Business (kelo-ai.com contact form)" },
+              utm: window.keloUtm || {}, page: location.href,
+              lead: { first_name: data.name || "", email: data.email || "", phone: data.phone || "", company: data.business || "", message: data.slowing ? "Slowing down: " + data.slowing : "" },
+              problem: data.slowing || "", overall: null, band: "Contact form", fix_first: "", scores: {}, answers: [],
+              summary: `NEW | ${data.name || ""} ${data.phone || ""} | ${data.business || ""} | site contact form | ${(data.slowing || "").slice(0, 90)}`
+            };
+            pendingEnquiry.website = data.website || "";
+          }
+          const receipt = await window.keloSubmitEnquiry(pendingEnquiry);
+          const success = $("#form-success");
+          let receiptNote = success.querySelector('[data-receipt]');
+          if (!receiptNote) { receiptNote = document.createElement('p'); receiptNote.dataset.receipt = ''; receiptNote.className = 'small muted'; success.append(receiptNote); }
+          receiptNote.textContent = 'Enquiry reference: ' + receipt.id;
+          pendingEnquiry = null;
         } else {
           throw new Error("Online enquiries are not connected yet.");
         }
         f.style.display = "none";
         $("#form-success").classList.add("on");
+        $("#form-success").tabIndex = -1;
+        $("#form-success").focus();
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "Send it — we reply personally";
@@ -395,7 +413,7 @@
         note.focus();
       }
     });
-    required.forEach((inp) => inp.addEventListener("input", () => inp.closest(".field").classList.remove("invalid")));
+    required.forEach((inp) => inp.addEventListener("input", () => { inp.closest(".field").classList.remove("invalid"); inp.removeAttribute("aria-invalid"); }));
   };
 
   /* ---------- 3D logo extrusion ---------- */

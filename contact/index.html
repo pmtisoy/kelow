@@ -119,16 +119,17 @@
         </div>
 
         <div class="form-card io">
-          <form id="lead-form" novalidate data-endpoint="/score/api/lead">
+          <form id="lead-form" novalidate data-endpoint="/api/lead">
             <div class="form-grid">
-              <div class="field"><label for="f-name">Name <span class="req">*</span></label><input id="f-name" name="name" type="text" autocomplete="name" data-required><span class="err">Please tell us your name.</span></div>
-              <div class="field"><label for="f-business">Business</label><input id="f-business" name="business" type="text" autocomplete="organization"></div>
-              <div class="field"><label for="f-email">Email <span class="req">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" data-required><span class="err">A real email helps us reply.</span></div>
-              <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
-              <div class="field full"><label for="f-slow">What's slowing you down? <span class="req">*</span></label><textarea id="f-slow" name="slowing" data-required></textarea><span class="err">One sentence is enough.</span></div>
+              <div class="field"><label for="f-name">Name <span class="req">*</span></label><input id="f-name" name="name" maxlength="200" type="text" autocomplete="name" data-required><span class="err">Please tell us your name.</span></div>
+              <div class="field"><label for="f-business">Business</label><input id="f-business" name="business" maxlength="300" type="text" autocomplete="organization"></div>
+              <div class="field"><label for="f-email">Email <span class="req">*</span></label><input id="f-email" name="email" maxlength="254" type="email" autocomplete="email" data-required><span class="err">A real email helps us reply.</span></div>
+              <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" maxlength="80" type="tel" autocomplete="tel"></div>
+              <div class="field full"><label for="f-slow">What's slowing you down? <span class="req">*</span></label><textarea id="f-slow" name="slowing" maxlength="9000" data-required></textarea><span class="err">One sentence is enough.</span></div>
               <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
               <div class="full"><button class="btn btn-primary" type="submit" style="width:100%" data-magnet>Send it — we reply personally</button></div>
             </div>
+          <p class="small muted">This sends an enquiry. The team will confirm any appointment time separately.</p>
           </form>
           <div class="form-success" id="form-success">
             <div class="ok-ring" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M6 13.5l4.5 4.5L20 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>

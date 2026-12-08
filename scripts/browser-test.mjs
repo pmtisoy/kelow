@@ -119,6 +119,8 @@ try {
   await waitFor(`document.querySelector('#form-success').classList.contains('on')`);
   assert.equal(submissions.length, 2);
   assert.equal(submissions[1].lead.email, 'test@example.invalid');
+  assert.equal(submissions[0].lead_uid, submissions[1].lead_uid, 'Retry retains its original identity');
+  assert.ok(await evaluate(`document.querySelector('[data-receipt]').textContent.includes('browser-test')`));
   checks++;
   await navigate('/quiz/?industry=HVAC&pain=0');
   await waitFor(`!!document.querySelector('#q-setup')`);
@@ -130,9 +132,36 @@ try {
   await navigate('/quiz/');
   assert.ok(await evaluate(`JSON.parse(localStorage.getItem('kelo_quiz_v2_business')).answers[1] !== undefined`));
   checks++;
+  for (let step = 0; step < 25; step++) {
+    if (await evaluate(`!!document.querySelector('#q-contact')`)) break;
+    const title = await evaluate(`document.querySelector('.q-title')?.textContent`);
+    await evaluate(`document.querySelector('[data-opt="0"], [data-profile="0"]')?.click()`);
+    await waitFor(`document.querySelector('.q-title')?.textContent !== ${JSON.stringify(title)}`);
+  }
+  await waitFor(`!!document.querySelector('#q-contact')`);
+  await evaluate(`const f = document.querySelector('#q-contact'); for (const [name, value] of Object.entries({ name: 'Example', website: 'example.invalid', email: 'invalid@', phone: '123456789' })) f.querySelector('[name="'+name+'"]').value = value; f.requestSubmit();`);
+  assert.ok(await evaluate(`document.querySelector('#q-contact [name="email"]').classList.contains('bad')`));
+  await evaluate(`document.querySelector('#q-contact [name="email"]').value = 'test@example.invalid'; document.querySelector('#q-contact').requestSubmit();`);
+  await waitFor(`document.querySelector('[data-delivery-status]')?.textContent.includes('browser-test')`);
+  assert.equal(await evaluate(`document.querySelector('[data-score]').textContent`), '100');
+  assert.ok(await evaluate(`!!document.querySelector('[data-download-score]')`));
+  await evaluate(`document.querySelector('[data-restart]').click()`);
+  await waitFor(`!!document.querySelector('[data-intro]')`);
+  checks++;
+  await navigate('/front-desk/');
+  for (const text of ['Fence quote', 'Example city', 'Wood, 50 feet', 'Next month', 'Example, 123456789']) {
+    await evaluate(`document.querySelector('#chat-input').value = ${JSON.stringify(text)}; document.querySelector('#chat-form').requestSubmit();`);
+  }
+  await evaluate(`document.querySelector('#fail-toggle').checked = true; document.querySelector('#chat-input').value = 'Demo Tuesday at 10:00'; document.querySelector('#chat-form').requestSubmit();`);
+  assert.ok(await evaluate(`document.querySelector('#rec-status').textContent.includes('Demo calendar failure')`));
+  await evaluate(`document.querySelector('#fail-toggle').checked = false; document.querySelector('#chat-input').value = 'Retry demo booking'; document.querySelector('#chat-form').requestSubmit();`);
+  assert.ok(await evaluate(`document.querySelector('#rec-status').textContent.includes('Demo booking confirmed')`));
+  await evaluate(`document.querySelector('#demo-reset').click()`);
+  assert.equal(await evaluate(`document.querySelector('[data-rec="progress"]').textContent`), '0 / 5');
+  checks++;
   assert.deepEqual(missing, [], 'missing local assets');
   assert.deepEqual(errors, [], 'uncaught browser errors');
-  console.log(`PASS: ${checks} headless checks: seven pages at desktop/mobile, menu, industry/pain carryover, contact validation/failure/success, quiz progress/resume. All delivery mocked; no TCP or real enquiries.`);
+  console.log(`PASS: ${checks} headless checks: desktop/mobile pages, menu, enquiry validation/retry/receipt, full business scorecard/resume/restart, and demo booking failure/recovery/reset. All delivery mocked; no TCP or real enquiries.`);
 } finally {
   if (browser.pid && browser.exitCode === null) {
     const exited = once(browser, 'exit');

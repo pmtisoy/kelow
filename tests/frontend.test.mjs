@@ -28,6 +28,23 @@ test('client sends JSON to the configured proxy and requires positive confirmati
 test('client propagates connection failures instead of claiming delivery', async () => {
   await assert.rejects(client(async () => { throw new Error('offline'); })({}), /offline/);
 });
+test('identical concurrent submissions share one request; failed requests can be retried', async () => {
+  let calls = 0; let resolve;
+  const submit = client(async () => { calls++; return new Promise(done => { resolve = done; }); });
+  const body = { lead_uid: 'same-request', event: 'complete' };
+  const first = submit(body), second = submit(body);
+  assert.equal(calls, 1); resolve(Response.json({ ok: true, id: 'saved' }));
+  assert.equal((await first).id, 'saved'); assert.equal((await second).id, 'saved');
+  const again = submit(body); assert.equal(calls, 2); resolve(Response.json({ ok: false }, { status: 503 }));
+  await assert.rejects(again);
+  const retry = submit(body); assert.equal(calls, 3); resolve(Response.json({ ok: true, id: 'saved' }));
+  assert.equal((await retry).id, 'saved');
+});
+test('a successful HTTP status without a receipt never claims enquiry capture', async () => {
+  for (const response of [Response.json(null), Response.json({ ok: true }), Response.json({ ok: true, id: '' })]) {
+    await assert.rejects(client(async () => response)({}));
+  }
+});
 test('changing industry preserves the selected homepage problem', async () => {
   const script = await readFile(new URL('../assets/js/home.js', import.meta.url), 'utf8');
   const element = (dataset = {}) => ({ dataset, events: {}, href: '', value: 'Business', textContent: '',
