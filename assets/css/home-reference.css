@@ -1,0 +1,60 @@
+/* Homepage composition follows the running red-and-white Kelo reference.
+   Shared typography, scorecard and component styles remain authoritative. */
+.reference-home .zone { padding-block:clamp(56px,7vw,96px); scroll-margin-top:90px; }
+.reference-home .zone-head { max-width:820px; margin-bottom:48px; }
+.reference-home .zone-head .lead { margin-top:18px; }
+.reference-home .quiz-shell,.reference-home .quiz-hero>* { min-width:0; }
+.reference-home .q-options { overflow:visible; max-height:none; }
+.reference-home .q-option { white-space:normal; min-height:56px; }
+.reference-home .q-option .k { flex-shrink:0; }
+.reference-home .reference-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.reference-home .reference-card { display:flex; flex-direction:column; align-items:flex-start; border:1px solid var(--line); background:#fff; border-radius:20px; padding:30px; min-width:0; transition:transform .24s var(--ease-out),border-color .2s; }
+.reference-home .reference-card .eyebrow { color:var(--red); font-size:.68rem; letter-spacing:.12em; }
+.reference-home .reference-card h3 { font-size:clamp(1.35rem,2.2vw,1.85rem); line-height:1.2; margin:14px 0 10px; }
+.reference-home .reference-card p { color:var(--muted); line-height:1.65; margin-bottom:24px; }
+.reference-home .reference-action { color:var(--red); font-family:var(--font-mono); font-size:.66rem; letter-spacing:.1em; margin-top:auto; }
+.reference-home .reference-footnote { margin:24px 0; color:var(--muted); font-size:.8rem; line-height:1.7; }
+.reference-home .reference-footnote a { color:var(--red); text-decoration:underline; text-underline-offset:4px; }
+.reference-home .sys-seg text { font-family:var(--font-mono); fill:var(--red); font-size:13px; pointer-events:none; }
+.reference-home .sys-seg.on text { fill:#fff; }
+.reference-home .sys-k { display:flex; gap:12px; color:var(--red); font-family:var(--font-mono); font-size:.7rem; text-transform:uppercase; }
+.reference-home .sys-detail h3 { font-size:clamp(1.6rem,3vw,2.2rem); margin:14px 0; line-height:1.15; }
+.reference-home .sys-detail [data-sys-sub] { color:var(--muted); line-height:1.6; }
+.reference-home .sys-detail h4 { color:var(--red); font-family:var(--font-mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; margin:24px 0 10px; }
+.reference-home .sys-detail ul { padding-left:18px; display:grid; gap:8px; color:var(--muted); }
+.reference-home .sys-picker { margin-top:24px; }
+.reference-home .sys-pick>span { color:var(--red); font-family:var(--font-mono); margin-right:10px; }
+.reference-home .showcase { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:28px; }
+.reference-home .show-view { min-width:0; }
+.reference-home .show-frame { position:relative; aspect-ratio:3/2; overflow:hidden; background:var(--paper-2); border:1px solid var(--line); border-radius:20px; }
+.reference-home .show-frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .24s; }
+.reference-home .show-frame img.on { opacity:1; }
+.reference-home .show-tabs { display:grid; gap:8px; }
+.reference-home .show-tab { display:flex; align-items:flex-start; gap:14px; text-align:left; border:1px solid var(--line); border-radius:12px; padding:16px; color:var(--ink); background:#fff; }
+.reference-home .show-tab.on { border-color:var(--red); background:var(--paper-2); }
+.reference-home .show-tab>span { font-family:var(--font-mono); font-size:.7rem; color:var(--red); }
+.reference-home .show-tab strong { display:block; font-size:1rem; }
+.reference-home .show-tab small { display:block; margin-top:4px; font-size:.8rem; line-height:1.45; color:var(--muted); }
+.reference-home .reference-show-controls { display:flex; align-items:center; gap:14px; margin-top:18px; color:var(--muted); font-size:.75rem; }
+.reference-home .reference-show-controls p { flex:1; }
+.reference-home .reference-show-controls button { min-width:44px; min-height:44px; border:1px solid var(--line); border-radius:50%; color:var(--red); }
+.reference-home .reference-demo { display:block; border:1px solid var(--line); border-radius:20px; padding:32px; background:var(--paper-2); margin-top:32px; }
+.reference-home .reference-demo>span,.reference-home .reference-demo b { color:var(--red); font-family:var(--font-mono); font-size:.75rem; text-transform:uppercase; }
+.reference-home .reference-demo h3 { font-size:clamp(1.5rem,3vw,2.2rem); margin:12px 0; }
+.reference-home .reference-demo p { color:var(--muted); margin-bottom:24px; }
+.reference-home .reference-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px; margin:40px 0; }
+.reference-home .reference-steps article { border-top:2px solid var(--red); padding-top:20px; }
+.reference-home .reference-steps h3 { margin:16px 0; font-size:1.3rem; line-height:1.2; }
+.reference-home .reference-steps p { line-height:1.6; color:var(--muted); }
+.reference-home .ownership-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.reference-home .reference-contact-actions { display:flex; flex-wrap:wrap; gap:12px; }
+.reference-home .reference-scroll-progress { position:fixed; inset:0 auto auto 0; width:100%; height:3px; background:#ff8f8a; transform:scaleX(0); transform-origin:left; z-index:1000; pointer-events:none; }
+.reference-home .is-pressed { scale:.98; }
+.reference-home .reference-ripple { position:absolute; border-radius:50%; background:currentColor; opacity:.1; pointer-events:none; }
+.reference-home :is(.btn,.q-option,.show-tab) { position:relative; overflow:hidden; }
+@media(hover:hover) and (pointer:fine) { .reference-home a.reference-card:hover { transform:translateY(-4px); border-color:#e8b4b0; } }
+@media(max-width:1000px) { .reference-home .ownership-grid,.reference-home .reference-steps { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:860px) { .reference-home .reference-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .reference-home .showcase { grid-template-columns:1fr; } .reference-home .quiz-intro { position:static; } }
+@media(max-width:600px) { .reference-home .reference-grid,.reference-home .reference-steps { grid-template-columns:1fr; } .reference-home .reference-card { padding:24px; } .reference-home .zone-head { margin-bottom:30px; } .reference-home .reference-show-controls { flex-wrap:wrap; } .reference-home .reference-show-controls p { flex-basis:65%; } }
+@media(hover:none) { .reference-home .btn:hover,.reference-home .q-option:hover,.reference-home .sys-pick:hover { transform:none; } }
+@media(prefers-reduced-motion:reduce) { .reference-home *, .reference-home *::before,.reference-home *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } .reference-home .io { opacity:1!important; transform:none!important; } .reference-home .mask .w i { transform:none!important; } .reference-home .reference-scroll-progress,.reference-home .reference-ripple { display:none; } .reference-home .is-pressed { scale:1; } }

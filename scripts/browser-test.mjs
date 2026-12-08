@@ -97,18 +97,19 @@ try {
       await navigate(route);
       assert.ok(await evaluate('!!document.querySelector("main")'), route + ' has a main landmark');
       assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 2'), false, route + ' horizontal overflow at ' + width);
-      if (route === '/') assert.equal(await evaluate(`document.querySelectorAll('[data-pain]').length`), 7, 'All homepage pain points are present');
+      if (route === '/') assert.equal(await evaluate(`document.querySelectorAll('#quiz [data-intro]').length`), 7, 'All homepage pain points are present');
       if (route === '/quiz/') assert.equal(await evaluate(`document.querySelector('.q-title')?.textContent.includes('{biz}')`), false, 'The business label is interpolated');
       checks++;
     }
   }
   await navigate('/');
-  await evaluate(`document.querySelector('[data-menu]').click()`);
-  assert.equal(await evaluate(`document.querySelector('[data-menu]').getAttribute('aria-expanded')`), 'true');
+  await evaluate(`document.querySelector('#nav-toggle').click()`);
+  assert.equal(await evaluate(`document.querySelector('#nav-toggle').getAttribute('aria-expanded')`), 'true');
   await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
-  assert.equal(await evaluate(`document.querySelector('[data-menu]').getAttribute('aria-expanded')`), 'false');
-  await evaluate(`document.querySelector('[data-pain="leads"]').click(); const i = document.querySelector('#industry'); i.value = 'HVAC'; i.dispatchEvent(new Event('change'));`);
-  assert.ok((await evaluate(`document.querySelector('[data-score-link]').getAttribute('href')`)).includes('pain=leads'));
+  assert.equal(await evaluate(`document.querySelector('#nav-toggle').getAttribute('aria-expanded')`), 'false');
+  await evaluate(`document.querySelector('[data-intro="0"]').click()`);
+  await waitFor(`!!document.querySelector('#q-setup')`);
+  assert.equal(await evaluate(`document.body.classList.contains('q-fs')`), true);
   checks++;
   await navigate('/contact/');
   await evaluate(`document.querySelector('#lead-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))`);

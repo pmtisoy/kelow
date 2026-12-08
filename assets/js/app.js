@@ -348,7 +348,7 @@
     let pendingEnquiry = null;
     let pendingSignature = "";
     const interest = new URLSearchParams(location.search).get("interest");
-    const interests = { "front-desk": "I'd like to discuss an AI front desk for my business.", "x-talk": "I'd like to discuss X Talk for my team.", defence: "I'd like to request a defence capability brief." };
+    const interests = { crm: "I'd like to discuss a CRM for my business.", automation: "I'd like to discuss connecting and automating my business tools.", software: "I'd like to discuss custom software for my business.", "front-desk": "I'd like to discuss an AI front desk for my business.", "x-talk": "I'd like to discuss X Talk for my team.", defence: "I'd like to request a defence capability brief." };
     const messageInput = f.querySelector('[name="slowing"]');
     if (messageInput && !messageInput.value && Object.hasOwn(interests, interest)) messageInput.value = interests[interest];
     f.addEventListener("submit", async (e) => {
