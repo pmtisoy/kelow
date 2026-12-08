@@ -1,0 +1,108 @@
+/* ==========================================================================
+   KELO AI — motion layer
+   Masked line reveals · cursor spotlight · kinetic hero · pinned scene
+   ========================================================================== */
+
+/* ---- Masked word reveal ---- */
+.mask { display: block; }
+.mask .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .06em; }
+.mask .w > i {
+  display: inline-block; font-style: normal;
+  transform: translateY(115%);
+  transition: transform .95s cubic-bezier(.22,1,.36,1);
+  will-change: transform;
+}
+.mask.on .w > i { transform: none; }
+.mask .w:nth-child(n) > i { transition-delay: calc(var(--i, 0) * 42ms); }
+
+/* ---- Cursor spotlight ---- */
+.spot { position: relative; }
+.spot::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(225,25,43,.085), transparent 65%);
+  opacity: 0; transition: opacity .35s ease;
+  z-index: 3;
+}
+.spot.lit-spot::after { opacity: 1; }
+.zone-light .spot::after { background: radial-gradient(320px circle at var(--mx,50%) var(--my,50%), rgba(225,25,43,.06), transparent 65%); }
+
+/* ---- Kinetic hero ---- */
+.hero-stage { will-change: transform; }
+.hero-copy { will-change: opacity, transform; }
+
+/* ---- Pinned journey scene ---- */
+.pin { position: relative; height: 260vh; background: var(--ink); }
+.pin-stage {
+  position: sticky; top: 0;
+  height: 100svh;
+  display: grid; grid-template-columns: .85fr 1.15fr;
+  align-items: center; gap: clamp(24px, 5vw, 80px);
+  max-width: 1200px; margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 44px);
+  overflow: hidden;
+}
+.pin-left .step-num {
+  font-family: var(--font-mono); font-size: .62rem; letter-spacing: .12em;
+  color: #ff7d88; display: block; margin-bottom: 14px;
+}
+.pin-left h2 { font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.06; }
+.pin-left p { margin-top: 16px; color: var(--muted); max-width: 44ch; }
+.pin-rail { margin-top: 34px; display: flex; flex-direction: column; gap: 0; }
+.pin-rail button {
+  display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start;
+  text-align: left; padding: 13px 0; border-top: 1px solid var(--line-soft);
+  color: var(--faint); font-size: .86rem;
+  transition: color .3s;
+}
+.pin-rail button .dot {
+  width: 8px; height: 8px; border-radius: 50%; margin-top: 6px;
+  background: var(--line); transition: background .3s, box-shadow .3s;
+}
+.pin-rail button b { display: block; font-weight: 600; color: var(--muted); transition: color .3s; }
+.pin-rail button span { display: block; font-size: .74rem; color: var(--faint); margin-top: 2px; }
+.pin-rail button.on { color: var(--txt); }
+.pin-rail button.on b { color: var(--txt); }
+.pin-rail button.on .dot { background: var(--teal); box-shadow: 0 0 0 4px rgba(225,25,43,.14); }
+
+.pin-right { position: relative; min-height: 460px; }
+.pin-card {
+  position: absolute; inset: 0;
+  opacity: 0; transform: translateY(26px) scale(.985);
+  transition: opacity .55s var(--ease-out), transform .55s var(--ease-out);
+  pointer-events: none;
+}
+.pin-card.on { opacity: 1; transform: none; pointer-events: auto; }
+
+/* progress bar */
+.pin-progress {
+  position: absolute; left: 0; right: 0; bottom: 26px;
+  height: 2px; background: var(--line); overflow: hidden;
+  max-width: 1200px; margin-inline: auto;
+}
+.pin-progress i {
+  display: block; height: 100%; width: 100%;
+  background: var(--teal); transform: scaleX(0); transform-origin: left;
+}
+
+@media (max-width: 1000px) {
+  .pin { height: auto; }
+  .pin-stage {
+    position: static; height: auto; grid-template-columns: 1fr;
+    padding-block: clamp(60px, 9vw, 110px);
+  }
+  .pin-right { min-height: 0; display: grid; gap: 16px; }
+  .pin-card { position: static; opacity: 1; transform: none; pointer-events: auto; }
+  .pin-card:not(.on) { display: none; }
+  .pin-progress { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask .w > i { transform: none; }
+  .pin { height: auto; }
+  .pin-stage { position: static; height: auto; }
+  .pin-card { position: static; opacity: 1; transform: none; }
+  .pin-card:not(:first-child) { display: none; }
+  .pin-progress { display: none; }
+  .spot::after { display: none; }
+}

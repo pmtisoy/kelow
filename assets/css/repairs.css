@@ -1,0 +1,8 @@
+/* Shared repairs for the supplied secondary pages. */
+:root{--font-display:Arial,Helvetica,sans-serif;--font-body:Arial,Helvetica,sans-serif;--font-mono:Consolas,monospace}
+.brand-logo{object-fit:contain}.logo3d{min-width:100px}.brand-logo.logo-face{aspect-ratio:240/90}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #278363;outline-offset:4px}
+.enquiry-status{border:1px solid #e7b9b3;background:#fff3ef;color:#952e20;padding:14px;border-radius:8px;margin:15px 0;font-size:13px;line-height:1.7}
+.enquiry-status:empty{display:none}.enquiry-status button{background:#a51e12;color:white;border:0;border-radius:4px;padding:8px 12px;margin-top:10px;cursor:pointer}
+.menu-drawer[aria-hidden="true"]{visibility:hidden}.menu-drawer[aria-hidden="false"]{visibility:visible}
+@media(max-width:600px){.brand-tag{max-width:150px}.quiz-head h1{font-size:clamp(30px,8vw,45px)}.q-result{overflow-wrap:anywhere}.q-fs .q-card{max-width:100%}}

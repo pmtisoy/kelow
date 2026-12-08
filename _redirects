@@ -1,0 +1,38 @@
+# business is the homepage â€” retire the old path and the chooser
+/business / 301
+/business/ / 301
+/business/* / 301
+
+# retired full homepage
+/home / 301
+/home/* / 301
+
+# legacy service URLs -> anchored services page
+/services/ai-ads-and-lead-generation /services/#ai-ads-and-lead-generation 301
+/services/ai-automation-agency-usa /services/#ai-automation-agency-usa 301
+/services/ai-automation-alberta /services/#ai-automation-alberta 301
+/services/ai-estimating-software /services/#ai-estimating-software 301
+/services/ai-for-contractors /services/#ai-for-contractors 301
+/services/ai-receptionist /services/#ai-receptionist 301
+/services/ai-receptionist-kelowna /services/#ai-receptionist-kelowna 301
+/services/business-automation-kelowna /services/#business-automation-kelowna 301
+/services/crm-automation-kelowna /services/#crm-automation-kelowna 301
+/services/crm-for-contractors /services/#crm-for-contractors 301
+/services/custom-software-kelowna /services/#custom-software-kelowna 301
+
+/services/lead-generation-for-contractors /services/#lead-generation-for-contractors 301
+/services/local-ai-kelowna /services/#local-ai-kelowna 301
+/services/secure-ai-regulated-industries /services/#secure-ai-regulated-industries 301
+/services/seo-aeo-geo-kelowna /services/#seo-aeo-geo-kelowna 301
+/services/website-design-kelowna /services/#website-design-kelowna 301
+/services/defense-security-technology /defence 301
+/products /services/ 301
+/plan /services/ 301
+/guides /services/ 301
+/auth / 302
+
+
+# business quiz is served as a static page at /quiz
+
+# legacy product shorthand
+/xtalk /x-talk 301
