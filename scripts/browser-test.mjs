@@ -97,6 +97,8 @@ try {
       await navigate(route);
       assert.ok(await evaluate('!!document.querySelector("main")'), route + ' has a main landmark');
       assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 2'), false, route + ' horizontal overflow at ' + width);
+      if (route === '/') assert.equal(await evaluate(`document.querySelectorAll('[data-pain]').length`), 7, 'All homepage pain points are present');
+      if (route === '/quiz/') assert.equal(await evaluate(`document.querySelector('.q-title')?.textContent.includes('{biz}')`), false, 'The business label is interpolated');
       checks++;
     }
   }
@@ -105,8 +107,8 @@ try {
   assert.equal(await evaluate(`document.querySelector('[data-menu]').getAttribute('aria-expanded')`), 'true');
   await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
   assert.equal(await evaluate(`document.querySelector('[data-menu]').getAttribute('aria-expanded')`), 'false');
-  await evaluate(`document.querySelector('[data-pain="0"]').click(); const i = document.querySelector('#industry'); i.value = 'HVAC'; i.dispatchEvent(new Event('change'));`);
-  assert.ok((await evaluate(`document.querySelector('[data-score-link]').getAttribute('href')`)).includes('pain=0'));
+  await evaluate(`document.querySelector('[data-pain="leads"]').click(); const i = document.querySelector('#industry'); i.value = 'HVAC'; i.dispatchEvent(new Event('change'));`);
+  assert.ok((await evaluate(`document.querySelector('[data-score-link]').getAttribute('href')`)).includes('pain=leads'));
   checks++;
   await navigate('/contact/');
   await evaluate(`document.querySelector('#lead-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))`);

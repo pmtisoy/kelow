@@ -47,13 +47,15 @@ test('a successful HTTP status without a receipt never claims enquiry capture', 
 });
 test('changing industry preserves the selected homepage problem', async () => {
   const script = await readFile(new URL('../assets/js/home.js', import.meta.url), 'utf8');
+  const window = {};
+  vm.runInNewContext(await readFile(new URL('../assets/js/business-pains.js', import.meta.url), 'utf8'), { window });
   const element = (dataset = {}) => ({ dataset, events: {}, href: '', value: 'Business', textContent: '',
     addEventListener(event, callback) { this.events[event] = callback; },
     setAttribute(key, value) { this[key] = value; }, getAttribute(key) { return this[key]; },
     classList: { toggle() {}, remove() {} } });
   const industry = element();
-  const pains = [0, 1, 2].map(value => element({ pain: String(value) }));
-  pains.forEach(item => item['aria-pressed'] = String(item === pains[1]));
+  const pains = window.KELO_BUSINESS_PAINS.map(pain => element({ pain: pain.key }));
+  pains.forEach(item => item['aria-pressed'] = 'false');
   const links = [element(), element()];
   const nodes = new Map(['preview-industry', 'preview-fix'].map(id => [id, element()]));
   const document = {
@@ -61,7 +63,10 @@ test('changing industry preserves the selected homepage problem', async () => {
     querySelectorAll: selector => ({ '[data-pain]': pains, '[data-score-link]': links, '[data-system]': [] })[selector] || [],
     getElementById: id => id === 'industry' ? industry : nodes.get(id), addEventListener() {}
   };
-  vm.runInNewContext(script, { document, URLSearchParams });
-  pains[2].events.click(); industry.value = 'HVAC'; industry.events.change();
-  for (const link of links) { const url = new URL(link.href, 'http://kelo.test'); assert.equal(url.searchParams.get('industry'), 'HVAC'); assert.equal(url.searchParams.get('pain'), '2'); }
+  vm.runInNewContext(script, { document, window, URLSearchParams });
+  assert.equal(new URL(links[0].href, 'http://kelo.test').searchParams.has('pain'), false, 'No answer is assumed');
+  for (const pain of pains) {
+    pain.events.click(); industry.value = 'HVAC'; industry.events.change();
+    for (const link of links) { const url = new URL(link.href, 'http://kelo.test'); assert.equal(url.searchParams.get('industry'), 'HVAC'); assert.equal(url.searchParams.get('pain'), pain.dataset.pain); }
+  }
 });

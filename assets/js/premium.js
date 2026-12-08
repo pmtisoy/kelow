@@ -8,8 +8,10 @@
   const veil = document.createElement("div");
   veil.className = "px-veil";
   veil.setAttribute("aria-hidden", "true");
-  veil.innerHTML = '<img src="/assets/img/logo-wordmark.svg" alt="">';
+  veil.innerHTML = '<img src="/assets/img/logo-wordmark-white.svg" alt="">';
   body.appendChild(veil);
+  // A page restored from the back/forward cache must not retain its exit cover.
+  window.addEventListener('pageshow', () => veil.classList.remove('on'));
 
   if (!reduced.matches) {
     veil.classList.add("on");
@@ -27,7 +29,7 @@
     if (url.origin !== location.origin) return;
     if (url.pathname === location.pathname && url.search === location.search) return;
     e.preventDefault();
-    if (reduced.matches) { location.href = a.href; return; }
+    if (reduced.matches || e.detail === 0) { location.href = a.href; return; }
     veil.classList.add("on");
     setTimeout(() => { location.href = a.href; }, 280);
   });

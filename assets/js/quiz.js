@@ -134,7 +134,7 @@
   /* ---------------- questions ---------------- */
   const BUS_Q = [
     { q: "What's the #1 thing holding your {biz} back?",
-      a: [["Not enough qualified leads", "leads"], ["Missed calls or slow replies", "response"], ["Follow-up falls through", "followup"], ["Quoting takes too long", "quoting"], ["Drowning in admin", "admin"], ["Slow payers / cash flow", "cash"], ["I'm not sure — show me", null]] },
+      a: window.KELO_BUSINESS_PAINS.map(pain => [pain.label, pain.key === 'unsure' ? null : pain.key]) },
     { q: "How fast do you answer a new enquiry?",
       a: [["Within five minutes", null], ["Same day", "response"], ["One to two days", "response"], ["Sometimes it slips entirely", "response"]] },
     { q: "When a lead goes quiet, what happens?",
@@ -1285,7 +1285,7 @@
       body.innerHTML = `
         <div class="q-step">
           <span class="q-label">Pick your biggest headache — we'll ask who's asking next</span>
-          <h2 class="q-title" tabindex="-1">${esc(item.q)}</h2>
+          <h2 class="q-title" tabindex="-1">${esc(fill(item.q))}</h2>
           <div class="q-options">
             ${item.a.map((opt, i) => `
               <button class="q-option" data-intro="${i}" style="--i:${i}">
@@ -1300,7 +1300,7 @@
           if (e && e.clientX) spawnRipple(btn, e.clientX, e.clientY);
           const i = Number(btn.dataset.intro);
           S.answers[0] = i;
-          track("quiz_step", { step: 1, question: item.q, answer: item.a[i][0], category: item.a[i][1] || "declared" });
+          track("quiz_step", { step: 1, question: fill(item.q), answer: fill(item.a[i][0]), category: item.a[i][1] || "declared" });
           track("quiz_start");
           persist();
           body.querySelectorAll("[data-intro]").forEach((b) => b.classList.toggle("selected", b === btn));
@@ -2081,10 +2081,9 @@
   });
 
   /* ---------------- boot ---------------- */
-  if (!IS_DEF && S.stage === "intro" && /^[0-2]$/.test(incoming.get("pain") || "")) {
-    const selected = Number(incoming.get("pain"));
-    const requested = ["leads", "response", "admin"][selected];
-    const index = Q[0].a.findIndex(a => String(a[1]).toLowerCase() === requested);
+  const incomingPain = window.keloBusinessPain(incoming.get("pain"));
+  if (!IS_DEF && S.stage === "intro" && incomingPain) {
+    const index = Q[0].a.findIndex(answer => (answer[1] || 'unsure') === incomingPain.key);
     if (index >= 0) { S.answers[0] = index; S.stage = "who"; persist(); }
   }
 

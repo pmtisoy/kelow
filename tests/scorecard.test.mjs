@@ -32,8 +32,10 @@ test('invalid profile options recover at the profile stage', () => {
 
 // Use the production question datasets, without booting or mocking the visual quiz.
 const quizSource = await readFile(new URL('../assets/js/quiz.js', import.meta.url), 'utf8');
+const businessPainSource = await readFile(new URL('../assets/js/business-pains.js', import.meta.url), 'utf8');
 function dataset(mode) {
   const scope = { window: { matchMedia: () => ({ matches: true }) }, document: { getElementById: () => ({ dataset: { quiz: mode } }) } };
+  vm.runInNewContext(businessPainSource, scope);
   const prefix = quizSource.slice(0, quizSource.indexOf('  const pad2 ='));
   vm.runInNewContext(prefix + '\nwindow.dataset = { Q, AREAS, RESULTS };\n})();', scope);
   return scope.window.dataset;

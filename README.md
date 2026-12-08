@@ -63,7 +63,7 @@ When enquiry traffic outgrows the spreadsheet, keep the frontend/API contract an
 
 ## Verification on December 8, 2026
 
-- 40 automated tests passed, including real scoring data for business/defence, corrupted-progress recovery, the front desk success/failure/escalation model, delivery receipts, duplicate detection across receiver restarts, formula-safe Sheets mapping, and an in-process HTTP → proxy → Apps Script → simulated-sheet integration. No test wrote to the live spreadsheet.
+- 42 automated tests passed, including homepage pain-point coverage and handoff, real scoring data for business/defence, corrupted-progress recovery, the front desk success/failure/escalation model, delivery receipts, duplicate detection across receiver restarts, formula-safe Sheets mapping, and an in-process HTTP → proxy → Apps Script → simulated-sheet integration. No test wrote to the live spreadsheet.
 - 1,000 in-process static requests at 40 concurrent workers: zero failures; one local run took 493 ms, with 28.79 ms p95 latency. These timings exclude sockets, TLS, CDN and external services.
 - A simultaneous burst of 100 mocked enquiries admitted eight, rejected 92 as busy, and never exceeded eight upstream calls.
 - npm downloads failed because registry DNS was unavailable. Local TCP connections were denied. Tests were adapted to run in process rather than claiming HTTP network coverage.
@@ -79,3 +79,5 @@ When enquiry traffic outgrows the spreadsheet, keep the frontend/API contract an
 - Native phone/email links and the existing X Talk tabs/calculator remain available. Contact forms can preselect a product enquiry through `?interest=front-desk`, `?interest=x-talk` or `?interest=defence`.
 
 Live capture remains pending the Google owner's Apps Script deployment and the matching Vercel server-side environment variables. Browser tests are supplied but cannot run in this restricted environment; complete the controlled live acceptance check in `integrations/google-sheets/SETUP.md` after deployment.
+- The homepage lists all seven first-question answers from the same `business-pains.js` data used by the business quiz. Nothing is preselected. Semantic URL keys carry the selected pain point/industry forward; existing `pain=0`, `pain=1` and `pain=2` links retain their original meaning.
+- Homepage motion adapts the original project's reveal, kinetic-card and branded-veil patterns using native APIs. It includes scroll progress, section reveals, pointer press/ripple feedback and content transitions, with reduced-motion and coarse-pointer handling. Keyboard activation skips the decorative click/page animations, and browser Back restores the page without leaving the transition veil open.
