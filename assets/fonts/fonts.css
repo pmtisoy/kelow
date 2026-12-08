@@ -1,2 +1,26 @@
-/* System fonts: portable, no external downloads or missing font requests. */
-:root { --font-display: Arial, Helvetica, sans-serif; --font-body: Arial, Helvetica, sans-serif; --font-mono: Consolas, monospace; }
+/* Inter 4.001, the variable sans-serif used on emilkowal.ski.
+   Self-hosted; see OFL.txt for the font license. */
+@font-face {
+  font-family: "Inter";
+  src: url("/assets/fonts/inter-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Match the fallback's metrics to reduce movement while the font loads. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  ascent-override: 89.79%;
+  descent-override: 22.36%;
+  line-gap-override: 0%;
+  size-adjust: 107.89%;
+}
+
+:root {
+  --font-body: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
+  --font-body-font: var(--font-body);
+  --font-mono: Consolas, monospace;
+}

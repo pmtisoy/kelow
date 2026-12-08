@@ -30,9 +30,7 @@
   --line-soft: rgba(20, 10, 12, 0.1);
   --panel: #ffffff;
 
-  --font-display: "Archivo", "Inter", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  /* Font families are shared in assets/fonts/fonts.css. */
 
   --fs-display: clamp(2.7rem, 5.6vw, 5.2rem);
   --fs-h2: clamp(2rem, 4vw, 3.7rem);
