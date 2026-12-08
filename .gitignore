@@ -6,5 +6,6 @@ test-results/
 dist/
 playwright-report/
 .wrangler/
+.vercel/
 .env.*
 !.env.example

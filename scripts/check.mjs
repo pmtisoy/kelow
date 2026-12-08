@@ -6,7 +6,7 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 async function walk(dir) {
   const files = [];
   for (const item of await readdir(dir, { withFileTypes: true })) {
-    if (['node_modules', '.git', 'dist', 'test-results', 'playwright-report'].includes(item.name)) continue;
+    if (['node_modules', '.git', '.vercel', '.wrangler', 'dist', 'test-results', 'playwright-report'].includes(item.name)) continue;
     const full = path.join(dir, item.name);
     if (item.isDirectory()) files.push(...await walk(full)); else files.push(full);
   }

@@ -6,7 +6,7 @@ This working copy was continued from `../../new-chat/kelo-ai` on December 8, 202
 
 ## Run and test
 
-Use a supported Node.js LTS release, version 22 or later.
+Use Node.js 22 LTS, matching the Vercel runtime pinned in `package.json`.
 
 ```sh
 npm start
@@ -23,18 +23,35 @@ The local server defaults to `http://127.0.0.1:4173`. Tests do not need npm pack
 
 ## Deployment
 
-Cloudflare Pages is the intended deployment target, based on the existing deploy script:
+Vercel is the primary target. The repository is `pmtisoy/kelow`, and the public site is `https://kelow.vercel.app/`. Configure the project root as the directory containing `package.json`, `vercel.json`, `api/` and `lib/`.
 
-1. Run `npm run build`; set Pages build output to `dist` and build command to `npm run build`.
-2. Keep `functions/` at the repository root. Its two routes share `lib/enquiry.mjs`. The generated `dist/_routes.json` invokes Functions only for `/api/lead` and `/score/api/lead`; other requests stay static.
-3. Set `SHEETS_WEB_APP_URL` and `SHEETS_SHARED_SECRET` as server-side deployment secrets. The URL must be `https://script.google.com/macros/s/DEPLOYMENT_ID/exec`. The Apps Script receiver must verify the shared secret, safely write the enquiry, and respond with JSON `{ "ok": true, "id": "saved-record-id" }` only after storage succeeds. That receiver is not included in the supplied source.
-4. Keep the existing spreadsheet as the low-volume enquiry destination. Do not put Google credentials in public JavaScript. If an existing Worker owns `/score/*`, the frontend uses the canonical `/api/lead` route; verify any legacy consumers separately.
-5. Enforce a distributed IP/request limit at the edge for both enquiry routes. The built-in limiter is 10 attempts per minute per client, capped at 10,000 active client entries, but its state is local to a process/isolate. Cloudflare supplies the trusted client address; Node deliberately ignores untrusted `X-Forwarded-For`.
-6. Test the actual Pages deployment, secrets, Apps Script permissions and delivery with controlled test data before launch. Wrangler bundling and real spreadsheet delivery have not been verified in this session.
+| Setting | Value |
+| --- | --- |
+| Framework preset | Other (`framework: null`) |
+| Node.js | 22.x |
+| Build command | `npm run check && npm test && npm run build` |
+| Output directory | `dist` |
+| Canonical enquiry endpoint | `/api/lead` |
+| Legacy enquiry endpoint | `/score/api/lead`, rewritten internally to `/api/lead` |
+| Function duration | 20 seconds; Google fetch timeout is 12 seconds |
+
+`vercel.json` contains these build settings, explicit public-page rewrites, legacy redirects and security/cache headers. Static pages/assets are served without invoking a function. `api/lead.js` exposes Vercel's native web-standard `fetch` handler, sharing validation/delivery logic with local Node. `lib/vercel.mjs` uses Vercel's trusted client IP headers only when running on Vercel. No persistent Node server process is needed in production.
+
+Set `SHEETS_WEB_APP_URL` and `SHEETS_SHARED_SECRET` as Vercel server-side environment variables. The URL must be `https://script.google.com/macros/s/DEPLOYMENT_ID/exec`. Configure Production and, if desired, Preview separately; redeploy after changing environment variables. The Apps Script receiver must verify the shared secret, safely write the enquiry, and respond with JSON `{ "ok": true, "id": "saved-record-id" }` only after storage succeeds. That receiver is not included in the supplied source. Without the variables the API returns an honest 503, and the frontend keeps the form available.
+
+The current HTML canonical URLs, sitemap and robots sitemap reference `https://kelo-ai.com`. Treat `kelow.vercel.app` as staging until the intended custom domain is attached; update those URLs if the final production domain changes.
+
+Enforce distributed request/IP limits in Vercel's firewall for both enquiry paths before production traffic. The built-in limiter is 10 attempts per minute per client with at most 10,000 active entries, but its counters and eight-call concurrency cap are per instance. Do not assume they provide a global quota. Never put Google credentials in public JavaScript.
+
+Before launch, verify the actual Vercel deployment, both API paths, Apps Script permissions and one controlled spreadsheet delivery. Local adapter tests do not establish Vercel bundling or real delivery success. Do not send real enquiries from preview/test runs unintentionally.
+
+The existing Cloudflare option is retained separately: `npm run build:cloudflare` emits `dist/_headers`, `dist/_redirects` and a two-route `_routes.json` for the root `functions/` adapters. `scripts/deploy.sh` remains the explicit Cloudflare deployment command. These platform metadata files are excluded from the default Vercel build.
+
+References: [Vercel Node.js runtime](https://vercel.com/docs/functions/runtimes/node-js), [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json), [Vercel client IP headers](https://vercel.com/docs/headers/request-headers).
 
 For Node hosting, set `HOST=0.0.0.0` in a hosting container, provide secrets through the environment, and serve behind a CDN/reverse proxy with distributed request limits. For local environment files, Node supports `node --env-file=.env server.mjs`; `npm start` otherwise uses the process environment. `/healthz` is a liveness check; it does not verify spreadsheet availability.
 
-The deploy script builds from an explicit list of public files. It does not upload tests, local scripts, environment files, source modules, npm dependencies or Git metadata as website files. No deployment was performed during this work.
+The build uses an explicit list of public files. It does not expose tests, local scripts, environment files, source modules, npm dependencies or Git metadata as website files. Vercel separately bundles `api/lead.js` and its imported server modules as a function. `.vercelignore` excludes local environment files and generated output from CLI uploads.
 
 ## Scaling boundaries
 
@@ -46,9 +63,10 @@ When enquiry traffic outgrows the spreadsheet, keep the frontend/API contract an
 
 ## Verification on December 8, 2026
 
-- 18 automated tests passed; all JavaScript parsed and 246 local HTML references resolved.
+- 23 automated tests passed, including the Vercel adapter, trusted-header handling, public-page routing, legacy redirect coverage and both platform builds. JavaScript parsing and 246 local HTML references were checked.
 - 1,000 in-process static requests at 40 concurrent workers: zero failures; one local run took 493 ms, with 28.79 ms p95 latency. These timings exclude sockets, TLS, CDN and external services.
 - A simultaneous burst of 100 mocked enquiries admitted eight, rejected 92 as busy, and never exceeded eight upstream calls.
 - npm downloads failed because registry DNS was unavailable. Local TCP connections were denied. Tests were adapted to run in process rather than claiming HTTP network coverage.
 - Headless Chrome terminated at startup because its crash server could not launch under this environment. Desktop/mobile visual layout and full browser journeys remain unverified; the headless suite is provided for a browser-capable environment.
 - Production Sheets delivery, distributed limits and deployment bundling remain unverified. No real enquiry was sent.
+- The initial deployment at `https://kelow.vercel.app/` was inspected in a background browser and returned `500 FUNCTION_INVOCATION_FAILED` on both `/` and `/api/lead`, even though GitHub reported a successful Vercel deployment. The Vercel-specific configuration in this increment must be pushed and redeployed, then verified live; the deployed function logs are needed if the failure persists.

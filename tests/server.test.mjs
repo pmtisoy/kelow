@@ -14,7 +14,7 @@ test('all seven public pages, assets and health endpoint work', () => withApp(as
   }
 }));
 test('source, private directories and malformed paths are never public', () => withApp(async base => {
-  for (const route of ['/package.json', '/server.mjs', '/lib/enquiry.mjs', '/functions/api/lead.js', '/scripts/check.mjs', '/tests/server.test.mjs', '/.env', '/.git/config', '/assets/%5csecret.txt', '/missing']) {
+  for (const route of ['/package.json', '/server.mjs', '/vercel.json', '/api/lead.js', '/lib/enquiry.mjs', '/functions/api/lead.js', '/scripts/check.mjs', '/tests/server.test.mjs', '/.env', '/.git/config', '/assets/%5csecret.txt', '/missing']) {
     const response = await fetch(base + route); assert.equal(response.status, 404, route); await response.arrayBuffer();
   }
   assert.equal((await fetch(base + '/%ZZ')).status, 400);
