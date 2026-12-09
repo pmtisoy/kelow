@@ -45,7 +45,8 @@
     let healthy = 0, answered = 0;
     let declared = null, declaredLabel = "";
 
-    Q.forEach((item, i) => {
+    // Stable canonical order also keeps tied recommendations independent of route order.
+    Q.map((item, i) => ({ item, i })).sort((a, b) => (a.item.canonicalIndex ?? a.i) - (b.item.canonicalIndex ?? b.i)).forEach(({ item, i }) => {
       const pick = answers[i];
       if (pick === undefined) return;
 

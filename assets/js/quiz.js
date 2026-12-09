@@ -315,7 +315,7 @@
     { key: "scheduling", label: "Scheduling & dispatch", qs: [4] },
     { key: "retention", label: "Revenue & repeat", qs: [7] },
     { key: "cash", label: "Invoicing & payments", qs: [9] },
-    { key: "systems", label: "Numbers & operations", qs: [5, 6, 13, 14] },
+    { key: "systems", label: "Numbers & operations", qs: [5, 6, 10, 13, 14] },
     { key: "cyber", label: "Cybersecurity & data", qs: [11] },
     { key: "hiring", label: "Hiring & recruiting", qs: [12] },
     { key: "response", label: "Response speed", qs: [1] }
@@ -539,11 +539,11 @@
   /* ---------------- dataset selection ---------------- */
   const MODE = root.dataset.quiz === "defence" ? "defence" : "business";
   const IS_DEF = MODE === "defence";
-  const Q = IS_DEF ? DEF_Q : BUS_Q;
+  let Q = IS_DEF ? DEF_Q : BUS_Q;
   const PROFILE = IS_DEF ? DEF_PROFILE : BUS_PROFILE;
   const TOTAL_Q = Q.length + PROFILE.length;
   const RESULTS = IS_DEF ? DEF_RESULTS : BUS_RESULTS;
-  const AREAS = IS_DEF ? DEF_AREAS : BUS_AREAS;
+  let AREAS = IS_DEF ? DEF_AREAS : BUS_AREAS;
 
   const pad2 = (n) => String(n).padStart(2, "0");
   const DEF_PHASES = IS_DEF ? [
@@ -561,9 +561,9 @@
   const STAGES = IS_DEF
     ? DEF_PHASES.map((p) => ({ label: p.label, range: p.range }))
     : [
-        { label: "Diagnose", range: [1, 4] },
-        { label: "Operations", range: [5, 9] },
-        { label: "Growth", range: [10, 14] }
+        { label: "Starting point", range: [1, 4] },
+        { label: "Wider checks", range: [5, 9] },
+        { label: "Final checks", range: [10, 14] }
       ];
   const stageForStep = (step) => STAGES.findIndex((st) => step >= st.range[0] && step <= st.range[1]);
 
@@ -590,11 +590,25 @@
 
   let S = (() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      let saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (!IS_DEF && saved) saved = window.keloReorderBusinessState(saved, BUS_Q.map((_, index) => 'q' + (index + 1)));
       return window.keloRestoreScorecard(saved, fresh, Q, PROFILE);
     } catch (e) {}
     return fresh();
   })();
+
+  let businessRoute = null;
+  const applyBusinessRoute = () => {
+    if (IS_DEF) return;
+    const declared = BUS_Q[0].a[S.answers[0]]?.[1] || 'unsure';
+    businessRoute = window.keloBuildBusinessRoute(BUS_Q, BUS_AREAS, declared);
+    S = window.keloReorderBusinessState(S, businessRoute.questionOrder);
+    Q = businessRoute.questions; AREAS = businessRoute.areas;
+    S.routeKey = businessRoute.key; S.routeVersion = 1;
+    Object.keys(QUESTION_AREA).forEach(key => delete QUESTION_AREA[key]);
+    AREAS.forEach(area => area.qs.forEach(index => { QUESTION_AREA[index] = area.key; }));
+  };
+  applyBusinessRoute();
 
   const incoming = new URLSearchParams(location.search);
   if (incoming.get("industry") && S.stage === "intro") {
@@ -640,6 +654,7 @@
   /* ---------------- persistence ---------------- */
   const persist = (isLead) => {
     S.updatedAt = Date.now();
+    if (!IS_DEF) S.questionOrder = Q.map(item => item.id);
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
     if (S.email) {
       try {
@@ -1300,6 +1315,7 @@
           if (e && e.clientX) spawnRipple(btn, e.clientX, e.clientY);
           const i = Number(btn.dataset.intro);
           S.answers[0] = i;
+          applyBusinessRoute();
           track("quiz_step", { step: 1, question: fill(item.q), answer: fill(item.a[i][0]), category: item.a[i][1] || "declared" });
           track("quiz_start");
           persist();
@@ -1393,6 +1409,7 @@
       <div class="q-step ${navDir < 0 ? "q-from-l" : "q-from-r"}">
         <span class="q-label">${IS_DEF ? `Check ${pad2(S.step + 1)} / ${Q.length} · ${areaLabel}` : `Question ${S.step + 1} of ${Q.length} · ${esc(industryLabel())}`}</span>
         <h2 class="q-title" tabindex="-1">${esc(fill(item.q))}</h2>
+        ${!IS_DEF && S.step === 1 ? `<p class="q-hint">${esc(businessRoute.introduction)}</p>` : ""}
         <div class="q-options">
           ${item.a.map((opt, i) => `
             <button class="q-option ${chosen === i ? "selected" : ""}" data-opt="${i}" style="--i:${i}">
@@ -1416,8 +1433,13 @@
         if (e && e.clientX) spawnRipple(btn, e.clientX, e.clientY);
         const i = Number(btn.dataset.opt);
         S.answers[S.step] = i;
+        if (!IS_DEF && S.step === 0) {
+          S.stage = 'who'; applyBusinessRoute();
+          track('quiz_step', { step: 1, question_id: 'q1', question: fill(item.q), answer: fill(item.a[i][0]), category: item.a[i][1] || 'declared' });
+          persist(); renderWho(); return;
+        }
         if (S.step === 0 && !isFs) enterFullscreen();
-        track("quiz_step", { step: S.step + 1, question: fill(item.q), answer: fill(item.a[i][0]), category: item.a[i][1] || "healthy" });
+        track("quiz_step", { step: S.step + 1, question_id: item.id || "q" + (S.step + 1), question: fill(item.q), answer: fill(item.a[i][0]), category: item.a[i][1] || "healthy" });
         persist();
         body.querySelectorAll("[data-opt]").forEach((b) => b.classList.toggle("selected", b === btn));
         paintSteps();
@@ -1770,7 +1792,7 @@
       ? (score >= 75 ? "Mission ready" : score >= 50 ? "Field ready" : score >= 30 ? "Fragile" : "Critical")
       : (score >= 75 ? "Strong" : score >= 50 ? "Workable" : score >= 30 ? "Leaking" : "At risk");
     const r = RESULTS[top] || {};
-    const answers = Q.map((item, i) => S.answers[i] === undefined ? null : { id: "q" + (i + 1), question: fill(item.q), answer: fill(item.a[S.answers[i]][0]) }).filter(Boolean);
+    const answers = Q.map((item, i) => S.answers[i] === undefined ? null : { id: item.id || "q" + (i + 1), position: i + 1, question: fill(item.q), answer: fill(item.a[S.answers[i]][0]) }).filter(Boolean);
     const profileData = {};
     PROFILE.forEach((item) => {
       const v = S.profile[item.k];
@@ -1779,6 +1801,7 @@
       profileData[item.k] = { value: v, label: opt ? opt[0] : v };
     });
     const profileSummary = PROFILE.map((item) => profileData[item.k] && profileData[item.k].label).filter(Boolean).join(" · ");
+    if (!IS_DEF) profileData.quiz_path = { value: businessRoute.key, version: 1, question_order: Q.map(item => item.id) };
     const scores = {}; areas.forEach((a) => { scores[a.key] = a.pct; });
     const body = Object.assign(leadBase("complete"), {
       lead: { first_name: c.name || (S.person && S.person.name) || "", email: c.email || S.email, phone: c.phone || "", company: c.company || c.website || (S.person && S.person.business) || "",
@@ -1959,6 +1982,7 @@
 
     body.querySelector("[data-restart]").addEventListener("click", () => {
       S = fresh();
+      applyBusinessRoute();
       track("quiz_restart");
       persist();
       buildSteps();
@@ -2081,12 +2105,7 @@
   });
 
   /* ---------------- boot ---------------- */
-  const incomingPain = window.keloBusinessPain(incoming.get("pain"));
-  if (!IS_DEF && S.stage === "intro" && incomingPain) {
-    const index = Q[0].a.findIndex(answer => (answer[1] || 'unsure') === incomingPain.key);
-    if (index >= 0) { S.answers[0] = index; S.stage = "who"; persist(); }
-  }
-
+  // Ad links do not choose an answer: visitors select their own starting point.
   const resumeFs = (S.stage === "who") || (S.stage === "question" && S.step > 0) || S.stage === "profile" || S.stage === "email" || (S.stage === "result" && S.completed);
   if (resumeFs) enterFullscreen(true);
   if (root.dataset.autostart === "true" && S.stage === "intro" && !S.completed) {

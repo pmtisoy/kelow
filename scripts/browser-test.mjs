@@ -125,11 +125,16 @@ try {
   assert.equal(submissions[0].lead_uid, submissions[1].lead_uid, 'Retry retains its original identity');
   assert.ok(await evaluate(`document.querySelector('[data-receipt]').textContent.includes('browser-test')`));
   checks++;
+  await evaluate(`localStorage.removeItem('kelo_quiz_v2_business')`);
   await navigate('/quiz/?industry=HVAC&pain=0');
+  await waitFor(`document.querySelectorAll('[data-intro]').length === 7`);
+  assert.equal(await evaluate(`!!document.querySelector('#q-setup')`), false, 'Ad parameters leave the first question unanswered');
+  await evaluate(`document.querySelector('[data-intro="0"]').click()`);
   await waitFor(`!!document.querySelector('#q-setup')`);
   assert.equal(await evaluate(`document.querySelector('[name="industry"]').value`), 'HVAC');
   await evaluate(`document.querySelector('#q-setup [name="name"]').value = 'Tester'; document.querySelector('#q-setup').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))`);
   await waitFor(`!!document.querySelector('[data-opt]')`);
+  assert.ok((await evaluate(`document.querySelector('.q-title').textContent`)).includes('leads are worth chasing'), 'Lead quality comes first on the leads path');
   await evaluate(`document.querySelector('[data-opt="0"]').click()`);
   await delay(800);
   await navigate('/quiz/');
