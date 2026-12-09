@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createEnquiryHandler } from './lib/enquiry.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
 const publicFiles = new Set(['index.html', '404.html', 'favicon.svg', 'sitemap.xml', 'llms.txt', 'robots.txt',
   ...['contact', 'defence', 'front-desk', 'quiz', 'services', 'x-talk'].map(page => `${page}/index.html`)]);
 const redirects = (await readFile(path.join(root, '_redirects'), 'utf8')).split(/\r?\n/)

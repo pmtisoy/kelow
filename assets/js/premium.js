@@ -8,7 +8,7 @@
   const veil = document.createElement("div");
   veil.className = "px-veil";
   veil.setAttribute("aria-hidden", "true");
-  veil.innerHTML = '<img src="/assets/img/logo-wordmark-white.svg" alt="">';
+  veil.innerHTML = '<img class="kelo-logo" src="/assets/img/kelo-logo.jpg" alt="">';
   body.appendChild(veil);
   // A page restored from the back/forward cache must not retain its exit cover.
   window.addEventListener('pageshow', () => veil.classList.remove('on'));

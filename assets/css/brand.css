@@ -1,0 +1,20 @@
+/* The supplied logo is complete artwork: retain its colors and proportions. */
+:root { --header-h:96px; }
+.site-header .brand { flex-shrink:0; }
+.site-header .brand img.kelo-logo {
+  display:block!important;
+  position:static;
+  width:80px!important;
+  height:80px!important;
+  max-width:none;
+  object-fit:contain;
+  border-radius:12px;
+  filter:none!important;
+  transform:none!important;
+  aspect-ratio:1;
+}
+.px-veil img.kelo-logo { width:min(220px,48vw); height:auto; object-fit:contain; filter:none; border-radius:16px; }
+@media(max-width:640px) {
+  :root { --header-h:80px; }
+  .site-header .brand img.kelo-logo { width:64px!important; height:64px!important; border-radius:10px; }
+}
