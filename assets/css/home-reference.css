@@ -1,17 +1,17 @@
 /* Homepage composition follows the red-and-white Kelo reference.
    Shared typography, scorecard and component styles remain authoritative. */
 /* Keep the inverted treatment confined to the homepage scorecard section. */
-.reference-home .site-header,.reference-home .site-header.scrolled { background:rgba(255,255,255,.97); border-bottom:1px solid var(--line); }
-.reference-home .site-header .brand,.reference-home .site-header .nav-links a,.reference-home .site-header .nav-phone { color:var(--ink); }
-.reference-home .site-header .nav-links a:hover { color:var(--red); }
-.reference-home .site-header .brand-tag { color:var(--muted); }
+.reference-home .site-header,.reference-home .site-header.scrolled { background:var(--red); border-bottom:1px solid rgba(255,255,255,.22); }
+.reference-home .site-header .brand,.reference-home .site-header .nav-links a,.reference-home .site-header .nav-phone { color:#fff; }
+.reference-home .site-header .nav-links a:hover { color:#fff; }
+.reference-home .site-header .brand-tag { color:#fff; }
 .reference-home .site-header .brand img.logo-face { display:block!important; position:static; width:144px!important; height:54px!important; filter:none; transform:none; }
 .reference-home .site-header .logo3d { width:144px; height:54px; flex-shrink:0; }
-.reference-home .site-header .nav-phone .pulse-dot { background:var(--red); }
-.reference-home .site-header .pulse-dot::after { border-color:var(--red); }
-.reference-home .site-header .nav-toggle { color:var(--ink); border-color:var(--line); }
-.reference-home .site-header .btn-primary { background:var(--red); color:#fff; box-shadow:none; }
-.reference-home .site-header .btn-primary:hover { background:var(--red-deep); color:#fff; }
+.reference-home .site-header .nav-phone .pulse-dot { background:#fff; }
+.reference-home .site-header .pulse-dot::after { border-color:#fff; }
+.reference-home .site-header .nav-toggle { color:#fff; border-color:rgba(255,255,255,.45); }
+.reference-home .site-header .btn-primary { background:#fff; color:var(--red); box-shadow:none; }
+.reference-home .site-header .btn-primary:hover { background:#fff1f0; color:var(--red-deep); }
 .reference-home .quiz-wrap { background:var(--red)!important; background-image:none!important; border-bottom:1px solid var(--red-deep)!important; color:#fff; }
 .reference-home .quiz-intro h1,.reference-home .quiz-hook { color:#fff; }
 .reference-home .quiz-intro .eyebrow { color:#fff; }
