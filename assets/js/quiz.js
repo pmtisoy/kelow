@@ -1303,7 +1303,7 @@
           <h2 class="q-title" tabindex="-1">${esc(fill(item.q))}</h2>
           <div class="q-options">
             ${item.a.map((opt, i) => `
-              <button class="q-option" data-intro="${i}" style="--i:${i}">
+              <button class="q-option" type="button" data-intro="${i}" aria-pressed="false" style="--i:${i}">
                 <span class="k">${String.fromCharCode(65 + i)}</span> ${esc(opt[0])}
               </button>`).join("")}
           </div>
@@ -1319,7 +1319,11 @@
           track("quiz_step", { step: 1, question: fill(item.q), answer: fill(item.a[i][0]), category: item.a[i][1] || "declared" });
           track("quiz_start");
           persist();
-          body.querySelectorAll("[data-intro]").forEach((b) => b.classList.toggle("selected", b === btn));
+          body.querySelectorAll("[data-intro]").forEach((b) => {
+            const selected = b === btn;
+            b.classList.toggle("selected", selected);
+            b.setAttribute("aria-pressed", String(selected));
+          });
           clickConfetti(e ? e.clientX : btn.getBoundingClientRect().left + btn.getBoundingClientRect().width / 2, e ? e.clientY : btn.getBoundingClientRect().top + btn.getBoundingClientRect().height / 2);
           buzz(8);
           if (!isFs) enterFullscreen();

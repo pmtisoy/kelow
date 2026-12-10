@@ -14,6 +14,12 @@ test('all seven business pain points appear on the homepage without a preselecte
   assert.ok(choices.every(match => match[2] === 'false'));
   for (const pain of window.KELO_BUSINESS_PAINS) assert.ok(html.includes(pain.label.replaceAll('&', '&amp;')), pain.label);
 });
+test('homepage primary action targets the existing embedded scorecard', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /class="btn btn-primary" href="#quiz" aria-controls="quiz">Find my business score<\/a>/);
+  assert.match(html, /class="quiz-card quiz-light" id="quiz"/);
+  assert.match(html, /class="hero-secondary" href="\/contact\/"/);
+});
 test('semantic choices and legacy homepage links resolve to the intended pain point', () => {
   for (const pain of window.KELO_BUSINESS_PAINS) assert.equal(window.keloBusinessPain(pain.key).label, pain.label);
   assert.equal(window.keloBusinessPain('0').key, 'leads');

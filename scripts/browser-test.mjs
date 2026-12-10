@@ -97,7 +97,10 @@ try {
       await navigate(route);
       assert.ok(await evaluate('!!document.querySelector("main")'), route + ' has a main landmark');
       assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 2'), false, route + ' horizontal overflow at ' + width);
-      if (route === '/') assert.equal(await evaluate(`document.querySelectorAll('#quiz [data-intro]').length`), 7, 'All homepage pain points are present');
+      if (route === '/') {
+        assert.equal(await evaluate(`document.querySelectorAll('#quiz [data-intro]').length`), 7, 'All homepage pain points are present');
+        assert.equal(await evaluate(`document.querySelector('.hero-actions .btn-primary')?.getAttribute('href')`), '#quiz', 'The primary hero action targets the embedded scorecard');
+      }
       if (route === '/quiz/') assert.equal(await evaluate(`document.querySelector('.q-title')?.textContent.includes('{biz}')`), false, 'The business label is interpolated');
       checks++;
     }
@@ -105,9 +108,9 @@ try {
   await navigate('/');
   await evaluate(`document.querySelector('#nav-toggle').click()`);
   assert.equal(await evaluate(`document.querySelector('#nav-toggle').getAttribute('aria-expanded')`), 'true');
-  await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+  await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
   assert.equal(await evaluate(`document.querySelector('#nav-toggle').getAttribute('aria-expanded')`), 'false');
-  await evaluate(`document.querySelector('[data-intro="0"]').click()`);
+  assert.equal(await evaluate(`(() => { const choice = document.querySelector('[data-intro="0"]'); choice.click(); return choice.getAttribute('aria-pressed'); })()`), 'true', 'The selected pain point is exposed to assistive technology');
   await waitFor(`!!document.querySelector('#q-setup')`);
   assert.equal(await evaluate(`document.body.classList.contains('q-fs')`), true);
   checks++;
