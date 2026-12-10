@@ -212,6 +212,11 @@
 .quiz-light .q-stage.done { color: #a80400; }
 .quiz-light .q-stage.on::after,
 .quiz-light .q-stage.done::after { background: #e10600; }
+
+.demo-page.light-page .quiz-shell {
+  max-width: 760px;
+  margin-inline: auto;
+}
 .quiz-light .q-eta { color: #5a4d4d; }
 .quiz-light .q-option::before { background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgba(225, 6, 0, 0.07), transparent 60%); }
 .quiz-light .q-option.selected::before { background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), rgba(225, 6, 0, 0.13), transparent 62%); }
